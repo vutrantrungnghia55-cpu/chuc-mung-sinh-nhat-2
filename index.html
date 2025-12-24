@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --pink: #ff85a2; --bg: #1a1a1a; }
+        body { margin: 0; background: var(--bg); color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+        .active { display: flex; animation: zoomIn 0.8s ease-out; }
+
+        /* Hiệu ứng zoom màn hình */
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+
+        /* Cái bánh nhún nhảy */
+        .cake { font-size: 120px; cursor: pointer; animation: bounce 2s infinite; display: inline-block; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-20px) rotate(5deg); } }
+
+        /* Album ảnh chuyển động bay vào */
+        .album { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px; }
+        .album img { 
+            width: 140px; height: 140px; object-fit: cover; border: 5px solid white; border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            animation: flyIn 1s ease-out backwards;
+        }
+        .album img:nth-child(1) { animation-delay: 0.2s; --rotate: -10deg; }
+        .album img:nth-child(2) { animation-delay: 0.4s; --rotate: 10deg; }
+        .album img:nth-child(3) { animation-delay: 0.6s; --rotate: -5deg; }
+        .album img:nth-child(4) { animation-delay: 0.8s; --rotate: 15deg; }
+
+        @keyframes flyIn {
+            from { opacity: 0; transform: translateY(100px) rotate(0deg); }
+            to { opacity: 1; transform: translateY(0) rotate(var(--rotate)); }
+        }
+
+        /* Hiệu ứng gõ chữ cho lời chúc */
+        .typing-text { border-right: 3px solid var(--pink); white-space: nowrap; overflow: hidden; width: 0; animation: typing 3s steps(30, end) forwards; font-size: 1.5rem; color: var(--pink); }
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+
+        /* Lá thư mở ra */
+        .letter { background: white; color: #333; padding: 30px; border-radius: 15px; position: relative; max-width: 80%; transform: rotate(-2deg); box-shadow: 5px 15px 30px rgba(0,0,0,0.3); }
+        
+        button { background: var(--pink); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+        button:hover { transform: scale(1.1); background: #ff4f7b; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="https://youtu.be/PfiToFCr0IM?si=-2hztRtR0lrIyf_j.mp3" loop></audio>
+
+    <div id="s1" class="screen active">
+        <div class="typing-text">Happy Birthday Cutie!</div>
+        <div class="cake" onclick="goNext(1, 2)">🎂</div>
+        <p style="opacity: 0.7;">Click the cake to start</p>
+    </div>
+
+    <div id="s2" class="screen">
+        <div class="album">
+            <img src="anh1.jpg" alt="Photo 1">
+            <img src="anh2.jpg" alt="Photo 2">
+            <img src="anh3.jpg" alt="Photo 3">
+            <img src="anh4.jpg" alt="Photo 4">
+        </div>
+        <div class="cake" style="font-size: 60px; animation-duration: 1s;" onclick="goNext(2, 3)">
+            🎂 <span style="font-size: 30px; position: absolute;">✉️</span>
+        </div>
+        <p>You have a secret message!</p>
+    </div>
+
+    <div id="s3" class="screen">
+        <div class="letter">
+            <h2 style="margin: 0; color: var(--pink);">Gửi Người Thương,</h2>
+            <p>Chúc mừng sinh nhật bạn! Chúc bạn tuổi mới luôn rạng rỡ, xinh đẹp và hạnh phúc với những gì mình đang làm. Cảm ơn bạn vì đã là một phần tuyệt vời trong đời mình!</p>
+            <p style="text-align: right; font-weight: bold;">- From Nghia with Love -</p>
+        </div>
+        <button onclick="location.reload()">Xem lại ❤️</button>
+    </div>
+
+    <script>
+        function goNext(oldS, newS) {
+            // Phát nhạc
+            document.getElementById('bgMusic').play();
+            
+            // Chuyển màn hình
+            document.getElementById('s' + oldS).classList.remove('active');
+            document.getElementById('s' + newS).classList.add('active');
+
+            // Nếu là màn 3 thì nổ pháo hoa liên tục
+            if(newS === 3) {
+                var end = Date.now() + (4 * 1000);
+                (function frame() {
+                    confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff85a2'] });
+                    confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ffffff'] });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+            }
+        }
+    </script>
+</body>
+</html>
